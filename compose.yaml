@@ -1,0 +1,50 @@
+services:
+  postgres:
+    container_name: account_management_db
+    # The same image as the tests (TestcontainersConfiguration).
+    image: postgres:18.7-alpine
+    # Local demo credentials only. The database is not published on the host.
+    environment:
+      POSTGRES_DB: account_management
+      POSTGRES_USER: account_management
+      POSTGRES_PASSWORD: account_management
+    # A named volume, so the client survives `docker compose down` and a restart. `docker compose
+    # down -v` deletes it, and the next start seeds the demo client again.
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "account_management", "-d", "account_management"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    container_name: account_management
+    build: ./backend
+    ports:
+      - "8080:8080"
+    # Starts once PostgreSQL accepts connections. Flyway then creates the tables on first start.
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/account_management
+      SPRING_DATASOURCE_USERNAME: account_management
+      SPRING_DATASOURCE_PASSWORD: account_management
+    # The Dockerfile sizes the heap at 75% of the container's memory limit. Without a limit the
+    # JVM would size itself from the whole Docker host instead.
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+    # Spring Boot Actuator's health endpoint, which includes the database. `docker compose up
+    # --wait` returns once it is up.
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  postgres-data:

@@ -1,0 +1,27 @@
+.button {
+  font: inherit;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #cfcfca;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: #1f6b45;
+  border-color: #1f6b45;
+  color: #fff;
+}
+
+.dashed {
+  border-style: dashed;
+}
+
+.icon {
+  border-color: transparent;
+}

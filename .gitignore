@@ -1,0 +1,9 @@
+.DS_Store
+.idea/
+.vscode/
+
+# Claude Code memory plugin
+.remember/
+
+# Made by `mise run package`
+connect-your-accounts.zip

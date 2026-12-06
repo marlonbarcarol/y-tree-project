@@ -1,0 +1,56 @@
+[tools]
+java = "temurin-25"
+node = "24"
+
+[tasks.install]
+description = "Install front-end dependencies and the Playwright browser"
+dir = "frontend"
+run = ["npm install", "npx playwright install chromium"]
+
+[tasks.dev]
+description = "Run the backend (:8080, with a fresh PostgreSQL in Docker) and the front end (:5173)"
+depends = ["dev:backend", "dev:frontend"]
+
+# bootTestRun starts a fresh PostgreSQL in Docker (Testcontainers), so every start has the seed.
+[tasks."dev:backend"]
+dir = "backend"
+run = "./gradlew bootTestRun"
+
+[tasks."dev:frontend"]
+dir = "frontend"
+run = "npm run dev"
+
+[tasks.test]
+description = "Backend tests (need Docker), Vitest, Playwright with a stubbed API"
+run = [
+  "cd backend && ./gradlew test",
+  "cd frontend && npx vitest run && npm run test:integration",
+]
+
+[tasks.format]
+description = "Format the backend (google-java-format) and the front end (Prettier)"
+run = [
+  "cd backend && ./gradlew spotlessApply",
+  "cd frontend && npm run format",
+]
+
+[tasks.e2e]
+description = "Playwright against the real Java app (needs Docker, port 8080 free)"
+dir = "frontend"
+run = "npm run test:e2e"
+
+[tasks.docker]
+description = "Build the backend image and run it on :8080 with PostgreSQL (needs Docker)"
+run = "docker compose up --build"
+
+# Only what git tracks goes in, so node_modules, build output, test results, IDE folders and
+# anything else in .gitignore stay out. It is the last commit, so it refuses uncommitted changes.
+# Nothing about git goes in: no .git folder, and archiving the tree (not the commit) leaves out
+# the commit id and stamps every file with the time of packaging, not the time of the commit.
+[tasks.package]
+description = "Zip the repository as of the last commit into connect-your-accounts.zip"
+run = """
+test -z "$(git status --porcelain)" || { echo "Commit your changes first: the zip holds the last commit only." >&2; exit 1; }
+git archive --format=zip --prefix=connect-your-accounts/ --output=connect-your-accounts.zip 'HEAD^{tree}'
+echo "Created connect-your-accounts.zip"
+"""

@@ -1,0 +1,7 @@
+.filter {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  color: #6b6b66;
+}

@@ -1,0 +1,9 @@
+.gradle
+.idea
+.vscode
+.settings
+.classpath
+.project
+bin
+build
+*.md

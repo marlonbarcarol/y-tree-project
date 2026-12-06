@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push to the same branch or pull request cancels the run it replaces.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend format and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      # Java and Node versions come from mise.toml, as they do locally.
+      - uses: jdx/mise-action@v5
+      - uses: gradle/actions/setup-gradle@v6
+      # check runs spotlessCheck (formatting) and the tests. The tests start PostgreSQL with
+      # Testcontainers, using the runner's Docker.
+      - run: ./gradlew check
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-report
+          path: backend/build/reports/tests/test/
+
+  frontend:
+    name: Front-end format, lint and tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm run lint
+      - name: Type check and build
+        run: npm run build
+      - run: npx vitest run
+      - run: npx playwright install --with-deps chromium
+      - name: Playwright integration (stubbed API)
+        run: npm run test:integration
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-integration-results
+          path: frontend/test-results/
+
+  e2e:
+    name: Playwright e2e (real app)
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - uses: gradle/actions/setup-gradle@v6
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Playwright starts Vite and the Spring Boot app itself, see playwright.config.ts.
+      # The app gets a fresh PostgreSQL from Testcontainers.
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-e2e-results
+          path: frontend/test-results/
+
+  docker:
+    name: Docker Compose starts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Builds the image, starts PostgreSQL and the app, and waits until both are healthy.
+      - run: docker compose up --build --wait
+      - run: curl -fs localhost:8080/api/accounts
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v

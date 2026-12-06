@@ -1,0 +1,15 @@
+insert into provider (id, name) values
+  ('aj-bell', 'AJ Bell'),
+  ('aviva', 'Aviva'),
+  ('barclays', 'Barclays'),
+  ('fidelity', 'Fidelity'),
+  ('hargreaves-lansdown', 'Hargreaves Lansdown'),
+  ('hsbc', 'HSBC'),
+  ('legal-and-general', 'Legal & General'),
+  ('lloyds', 'Lloyds'),
+  ('monzo', 'Monzo'),
+  ('nationwide', 'Nationwide'),
+  ('natwest', 'NatWest'),
+  ('santander', 'Santander'),
+  ('scottish-widows', 'Scottish Widows'),
+  ('vanguard', 'Vanguard');

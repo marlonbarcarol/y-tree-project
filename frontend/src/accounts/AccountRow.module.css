@@ -1,0 +1,44 @@
+.row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 2fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid #e4e4e1;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.status {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.UPLOADED {
+  color: #1f6b45;
+}
+
+.MISSING {
+  color: #b3261e;
+}
+
+.OUTDATED {
+  color: #a15c00;
+}
+
+.statement {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.statement small {
+  color: #6b6b66;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
